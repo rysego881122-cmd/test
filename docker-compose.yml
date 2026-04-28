@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  docker-station:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: docker-station-app
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Seoul

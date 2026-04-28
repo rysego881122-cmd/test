@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Station - 프리미엄 컨테이너 대시보드</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --secondary: #8b5cf6;
+            --surface: rgba(255, 255, 255, 0.05);
+            --surface-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Background Effects */
+        .glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(59,130,246,0.3) 0%, rgba(11,15,25,0) 70%);
+            top: -200px;
+            left: -200px;
+            border-radius: 50%;
+            z-index: -1;
+            animation: pulse 8s infinite alternate;
+        }
+
+        .glow-secondary {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(139,92,246,0.25) 0%, rgba(11,15,25,0) 70%);
+            top: 20%;
+            right: -100px;
+            border-radius: 50%;
+            z-index: -1;
+            animation: pulse 10s infinite alternate-reverse;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Navbar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--surface-border);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .logo svg {
+            width: 32px;
+            height: 32px;
+            fill: url(#blue-gradient);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        .btn-launch {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-launch:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Hero Section */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 12rem 5% 5rem;
+            min-height: 100vh;
+        }
+
+        .badge {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            backdrop-filter: blur(4px);
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, #ffffff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid var(--surface-border);
+            transition: background 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--text-main);
+            color: var(--bg-color);
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Dashboard Mockup */
+        .mockup-container {
+            margin-top: 4rem;
+            width: 100%;
+            max-width: 1000px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .mockup {
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 15px;
+            backdrop-filter: blur(20px);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .mockup-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot.red { background: #ef4444; }
+        .dot.yellow { background: #f59e0b; }
+        .dot.green { background: #10b981; }
+
+        .mockup-body {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 1.5rem;
+            text-align: left;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sidebar-item {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .sidebar-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            border-left: 3px solid var(--primary);
+        }
+
+        .content-area {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--surface-border);
+        }
+
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--surface-border);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .stat-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-value span {
+            font-size: 0.9rem;
+            color: #10b981;
+            margin-left: 0.5rem;
+        }
+
+        .container-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .container-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .container-row:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .c-name { font-weight: 600; }
+        .c-status { 
+            font-size: 0.75rem; 
+            padding: 0.2rem 0.6rem; 
+            border-radius: 12px; 
+            background: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+        }
+        .c-status.exited {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+
+    <svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
+        <linearGradient id="blue-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3b82f6" />
+            <stop offset="100%" stop-color="#8b5cf6" />
+        </linearGradient>
+    </svg>
+
+    <div class="glow"></div>
+    <div class="glow-secondary"></div>
+
+    <nav>
+        <div class="logo">
+            <svg viewBox="0 0 24 24">
+                <path d="M22.5 13.5v-10A1.5 1.5 0 0 0 21 2H3a1.5 1.5 0 0 0-1.5 1.5v10A1.5 1.5 0 0 0 3 15h18a1.5 1.5 0 0 0 1.5-1.5Zm-17-7.5h3v3h-3v-3Zm5 0h3v3h-3v-3Zm5 0h3v3h-3v-3Z"/>
+                <path d="M2 19h20v2H2z" fill="#94a3b8"/>
+            </svg>
+            Docker Station
+        </div>
+        <div class="nav-links">
+            <a href="#">기능</a>
+            <a href="#">문서</a>
+            <a href="#">가격</a>
+        </div>
+        <a href="#" class="btn-launch">대시보드 시작하기</a>
+    </nav>
+
+    <section class="hero">
+        <div class="badge">✨ v1.0 테스트 프리뷰 출시</div>
+        <h1>도커 관리의 <br/>새로운 패러다임.</h1>
+        <p>복잡한 CLI 명령어 없이, 아름답고 직관적인 환경에서 컨테이너, 이미지, 볼륨을 완벽하게 통제하세요.</p>
+        
+        <div class="hero-buttons">
+            <a href="#" class="btn-primary">무료로 시작하기</a>
+            <a href="#" class="btn-secondary">데모 보기</a>
+        </div>
+
+        <div class="mockup-container">
+            <div class="mockup">
+                <div class="mockup-header">
+                    <div class="dot red"></div>
+                    <div class="dot yellow"></div>
+                    <div class="dot green"></div>
+                </div>
+                <div class="mockup-body">
+                    <div class="sidebar">
+                        <div class="sidebar-item active">📊 대시보드</div>
+                        <div class="sidebar-item">📦 컨테이너</div>
+                        <div class="sidebar-item">🖼️ 이미지</div>
+                        <div class="sidebar-item">💾 볼륨</div>
+                        <div class="sidebar-item">⚙️ 설정</div>
+                    </div>
+                    <div class="content-area">
+                        <div class="stat-cards">
+                            <div class="stat-card">
+                                <div class="stat-title">운영 중인 컨테이너</div>
+                                <div class="stat-value">12 <span>+2</span></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">CPU 사용량</div>
+                                <div class="stat-value">24%</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">메모리 사용량</div>
+                                <div class="stat-value">4.2 GB</div>
+                            </div>
+                        </div>
+                        <div class="container-list">
+                            <div class="container-row">
+                                <div class="c-name">postgresql-db</div>
+                                <div class="c-image">postgres:14</div>
+                                <div class="c-status">Running</div>
+                            </div>
+                            <div class="container-row">
+                                <div class="c-name">backend-api</div>
+                                <div class="c-image">node:18-alpine</div>
+                                <div class="c-status">Running</div>
+                            </div>
+                            <div class="container-row">
+                                <div class="c-name">redis-cache</div>
+                                <div class="c-image">redis:alpine</div>
+                                <div class="c-status exited">Exited (0)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>
